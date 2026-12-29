@@ -7,11 +7,11 @@
             <p class="text-xs text-gray-500">Total</p>
         </div>
         <div class="p-3 bg-yellow-50 rounded-xl border border-yellow-100 text-center">
-            <p class="text-xl font-bold text-yellow-700">{{ $user->applications->where('status', 'pending')->count() }}</p>
+            <p class="text-xl font-bold text-yellow-700">{{ $user->applications->whereIn('status', ['pending', 'submitted'])->count() }}</p>
             <p class="text-xs text-yellow-600">Pending</p>
         </div>
         <div class="p-3 bg-green-50 rounded-xl border border-green-100 text-center">
-            <p class="text-xl font-bold text-green-700">{{ $user->applications->where('status', 'accepted')->count() }}</p>
+            <p class="text-xl font-bold text-green-700">{{ $user->applications->whereIn('status', ['accepted', 'approved'])->count() }}</p>
             <p class="text-xs text-green-600">Accepted</p>
         </div>
         <div class="p-3 bg-red-50 rounded-xl border border-red-100 text-center">
@@ -55,13 +55,17 @@
                                 @php
                                     $colors = [
                                         'pending' => 'bg-yellow-100 text-yellow-700',
+                                        'submitted' => 'bg-yellow-100 text-yellow-700',
                                         'accepted' => 'bg-green-100 text-green-700',
+                                        'approved' => 'bg-green-100 text-green-700',
                                         'rejected' => 'bg-red-100 text-red-700',
                                         'reviewed' => 'bg-blue-100 text-blue-700',
                                     ];
                                     $icons = [
                                         'pending' => 'fa-hourglass-half',
+                                        'submitted' => 'fa-hourglass-half',
                                         'accepted' => 'fa-check-circle',
+                                        'approved' => 'fa-check-circle',
                                         'rejected' => 'fa-times-circle',
                                         'reviewed' => 'fa-eye',
                                     ];

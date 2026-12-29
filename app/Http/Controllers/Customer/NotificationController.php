@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -37,15 +38,21 @@ class NotificationController extends Controller
         return view('menu.customer.notifications', compact('notifications'));
     }
 
-    public function markRead(Request $request, string $notificationId): RedirectResponse
+    public function markRead(Request $request, string $notificationId): RedirectResponse|JsonResponse
     {
         $customerId = session('customer_id');
         if (!$customerId) {
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
             return redirect()->route('login');
         }
 
         $user = User::findOrFail($customerId);
         if (!Schema::hasTable('notifications')) {
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'Notifications table is not available yet.'], 400);
+            }
             return back()->with('status', 'Notifications table is not available yet.');
         }
         $notification = $user->notifications()->where('id', $notificationId)->firstOrFail();
@@ -54,21 +61,41 @@ class NotificationController extends Controller
             $notification->markAsRead();
         }
 
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'unread_count' => $user->unreadNotifications()->count(),
+            ]);
+        }
+
         return back()->with('status', 'Notification marked as read.');
     }
 
-    public function markAllRead(Request $request): RedirectResponse
+    public function markAllRead(Request $request): RedirectResponse|JsonResponse
     {
         $customerId = session('customer_id');
         if (!$customerId) {
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
             return redirect()->route('login');
         }
 
         $user = User::findOrFail($customerId);
         if (!Schema::hasTable('notifications')) {
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'Notifications table is not available yet.'], 400);
+            }
             return back()->with('status', 'Notifications table is not available yet.');
         }
         $user->unreadNotifications->markAsRead();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'unread_count' => 0,
+            ]);
+        }
 
         return back()->with('status', 'All notifications marked as read.');
     }

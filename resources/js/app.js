@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', function () {
             e.preventDefault();
             console.log('Hamburger clicked');
 
-            if (window.innerWidth < 1024) {
+            if (window.innerWidth < 768) {
                 if (sidebar.classList.contains('show')) {
                     closeSidebar();
                 } else {
@@ -83,8 +83,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Handle window resize
     window.addEventListener('resize', function () {
-        if (window.innerWidth >= 1024) {
-            closeSidebar();
+        if (window.innerWidth >= 768) {
+            if (sidebar) {
+                sidebar.classList.remove('show', 'closing');
+            }
+            if (overlay) {
+                overlay.classList.remove('show');
+            }
+            document.body.style.overflow = '';
         }
     });
 

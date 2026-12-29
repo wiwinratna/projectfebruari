@@ -95,14 +95,37 @@
     <div class="p-5 bg-gray-50 rounded-2xl border border-gray-100">
         <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4"><i class="fas fa-certificate mr-1"></i> Certificates ({{ $user->certificates?->count() ?? 0 }})</p>
         @if($user->certificates && $user->certificates->count() > 0)
-            <div class="space-y-2">
+            <div class="space-y-2 overflow-y-auto pr-1" style="max-height: 260px;">
                 @foreach($user->certificates as $cert)
-                    <div class="flex items-center p-3 bg-white rounded-xl border border-gray-200">
-                        <div class="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center mr-3 flex-shrink-0"><i class="fas fa-award text-amber-500 text-sm"></i></div>
-                        <div class="flex-1 min-w-0">
-                            <p class="text-sm font-medium text-gray-900 truncate">{{ $cert->title ?? 'Certificate' }}</p>
-                            <p class="text-xs text-gray-500">{{ $cert->created_at->format('M d, Y') }}</p>
+                    @php
+                        $certRelPath = ltrim(str_replace('\\', '/', (string) $cert->file_path), '/');
+                        if (str_starts_with($certRelPath, 'storage/')) {
+                            $certRelPath = substr($certRelPath, strlen('storage/'));
+                        }
+                    @endphp
+                    <div class="flex items-center justify-between gap-3 p-3 bg-white rounded-xl border border-gray-200">
+                        <div class="flex items-center min-w-0 flex-1">
+                            <div class="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center mr-3 flex-shrink-0"><i class="fas fa-award text-amber-500 text-sm"></i></div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-medium text-gray-900 truncate">{{ $cert->title ?? 'Certificate' }}</p>
+                                <div class="flex flex-wrap items-center gap-2 text-xs text-gray-500 mt-0.5">
+                                    <span>{{ $cert->event_date ? \Carbon\Carbon::parse($cert->event_date)->format('M d, Y') : $cert->created_at->format('M d, Y') }}</span>
+                                    @if(!empty($cert->stage))
+                                        <span class="px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px] font-semibold uppercase">{{ str_replace('_', ' ', $cert->stage) }}</span>
+                                    @endif
+                                </div>
+                            </div>
                         </div>
+                        @if($certRelPath !== '')
+                            <div class="flex items-center gap-1.5 flex-shrink-0">
+                                <a href="{{ asset('storage/' . $certRelPath) }}" target="_blank" class="px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs font-semibold transition-colors" title="Lihat Sertifikat">
+                                    <i class="fas fa-external-link-alt"></i>
+                                </a>
+                                <a href="{{ route('super-admin.volunteers.certificates.download', [$user, $cert]) }}" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition-colors" title="Download Sertifikat">
+                                    <i class="fas fa-download mr-1"></i> Download
+                                </a>
+                            </div>
+                        @endif
                     </div>
                 @endforeach
             </div>

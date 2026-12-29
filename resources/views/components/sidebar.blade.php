@@ -400,7 +400,7 @@ $sidebarEventLogoUrl = url('/media/' . ltrim($sidebarEvent->logo_path, '/'));
 <script>
     (function() {
         // Run immediately to restore desktop collapsed state without layout shift
-        if (window.innerWidth >= 1024 && localStorage.getItem('sidebar_collapsed') === '1') {
+        if (window.innerWidth >= 768 && localStorage.getItem('sidebar_collapsed') === '1') {
             document.body.classList.add('sidebar-collapsed');
         }
 
@@ -414,7 +414,7 @@ $sidebarEventLogoUrl = url('/media/' . ltrim($sidebarEvent->logo_path, '/'));
                 toggleBtn.dataset.sidebarBound = 'true';
                 toggleBtn.addEventListener('click', function(e) {
                     e.preventDefault();
-                    if (window.innerWidth < 1024) {
+                    if (window.innerWidth < 768) {
                         // Mobile Off-canvas Drawer
                         if (sidebar.classList.contains('show')) {
                             sidebar.classList.remove('show');
@@ -452,9 +452,9 @@ $sidebarEventLogoUrl = url('/media/' . ltrim($sidebarEvent->logo_path, '/'));
             }
 
             window.addEventListener('resize', function() {
-                if (window.innerWidth >= 1024) {
+                if (window.innerWidth >= 768) {
                     document.body.style.overflow = '';
-                    if (sidebar) sidebar.classList.remove('show');
+                    if (sidebar) sidebar.classList.remove('show', 'closing');
                     if (overlay) overlay.classList.remove('show');
                 }
             });

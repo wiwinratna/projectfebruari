@@ -13,7 +13,7 @@
         <h1 class="text-2xl font-semibold text-gray-900 mb-2">Volunteer Overview</h1>
         <p class="text-gray-500 mb-6">Ringkasan data volunteer, pendaftaran, dan statistik profil.</p>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="flex items-center p-4 bg-[#F0F4FF] rounded-2xl border border-gray-100 shadow-sm">
                 <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#DBEAFE] mr-3 sm:mr-4 flex items-center justify-center">
                     <i class="fas fa-users text-blue-600 text-sm"></i>
@@ -21,6 +21,7 @@
                 <div>
                     <p class="text-2xl sm:text-3xl font-semibold text-gray-900">{{ $totalVolunteers }}</p>
                     <p class="text-gray-500 text-xs sm:text-sm">Total Volunteer</p>
+                    <p class="text-gray-400 text-[11px] mt-0.5">Semua akun terdaftar</p>
                 </div>
             </div>
 
@@ -31,175 +32,106 @@
                 <div>
                     <p class="text-2xl sm:text-3xl font-semibold text-gray-900">{{ $withProfile }}</p>
                     <p class="text-gray-500 text-xs sm:text-sm">Profil Lengkap</p>
-                </div>
-            </div>
-
-            <div class="flex items-center p-4 bg-[#FFF8F7] rounded-2xl border border-gray-100 shadow-sm">
-                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#FBDAD4] mr-3 sm:mr-4 flex items-center justify-center">
-                    <i class="fas fa-paper-plane text-red-500 text-sm"></i>
-                </div>
-                <div>
-                    <p class="text-2xl sm:text-3xl font-semibold text-gray-900">{{ $withApplications }}</p>
-                    <p class="text-gray-500 text-xs sm:text-sm">Sudah Melamar</p>
+                    <p class="text-gray-400 text-[11px] mt-0.5">Kelengkapan &gt; 75%</p>
                 </div>
             </div>
 
             <div class="flex items-center p-4 bg-[#FFFBEB] rounded-2xl border border-gray-100 shadow-sm">
                 <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#FEF3C7] mr-3 sm:mr-4 flex items-center justify-center">
-                    <i class="fas fa-file-alt text-amber-600 text-sm"></i>
+                    <i class="fas fa-user-clock text-amber-600 text-sm"></i>
                 </div>
                 <div>
-                    <p class="text-2xl sm:text-3xl font-semibold text-gray-900">{{ $totalApplications }}</p>
-                    <p class="text-gray-500 text-xs sm:text-sm">Total Lamaran</p>
-                </div>
-            </div>
-
-            <div class="flex items-center p-4 bg-[#F5F3FF] rounded-2xl border border-gray-100 shadow-sm">
-                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#EDE9FE] mr-3 sm:mr-4 flex items-center justify-center">
-                    <i class="fas fa-check-double text-violet-600 text-sm"></i>
-                </div>
-                <div>
-                    <p class="text-2xl sm:text-3xl font-semibold text-gray-900">{{ $acceptedRate }}%</p>
-                    <p class="text-gray-500 text-xs sm:text-sm">Accepted Rate</p>
+                    <p class="text-2xl sm:text-3xl font-semibold text-gray-900">{{ $incompleteProfile }}</p>
+                    <p class="text-gray-500 text-xs sm:text-sm">Belum Lengkap</p>
+                    <p class="text-gray-400 text-[11px] mt-0.5">Kelengkapan &le; 75%</p>
                 </div>
             </div>
         </div>
     </div>
-
-    {{-- Charts Row 1: Trend + Per Event --}}
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {{-- Tren Pendaftaran --}}
-        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
-            <div class="flex items-center justify-between mb-6">
-                <div>
-                    <p class="text-sm uppercase tracking-wide text-blue-600 font-semibold flex items-center">
-                        <i class="fas fa-chart-line mr-2"></i> Tren Pendaftaran
-                    </p>
-                    <h3 class="text-xl font-semibold text-gray-900">Volunteer Baru</h3>
-                </div>
-                <span class="text-xs text-gray-400">6 bulan terakhir</span>
-            </div>
-            <div style="height:240px"><canvas id="chartRegistration"></canvas></div>
-        </div>
-
-        {{-- Lamaran per Event --}}
-        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
-            <div class="flex items-center justify-between mb-6">
-                <div>
-                    <p class="text-sm uppercase tracking-wide text-red-500 font-semibold flex items-center">
-                        <i class="fas fa-calendar-check mr-2"></i> Lamaran per Event
-                    </p>
-                    <h3 class="text-xl font-semibold text-gray-900">Breakdown Status</h3>
-                </div>
-                <span class="text-xs text-gray-400">stacked bar</span>
-            </div>
-            <div style="height:240px"><canvas id="chartPerEvent"></canvas></div>
-        </div>
-    </div>
-
-    {{-- Charts Row 2: Domisili + Profile + Status --}}
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {{-- Domisili --}}
-        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
-            <div class="mb-4">
-                <p class="text-sm uppercase tracking-wide text-blue-600 font-semibold flex items-center">
-                    <i class="fas fa-map-marker-alt mr-2"></i> Distribusi Domisili
-                </p>
-                <p class="text-xs text-gray-400 mt-1">Berdasarkan alamat volunteer</p>
-            </div>
-            <div style="height:220px"><canvas id="chartDomicile"></canvas></div>
-        </div>
-
-        {{-- Profile Completion --}}
-        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
-            <div class="mb-4">
-                <p class="text-sm uppercase tracking-wide text-emerald-600 font-semibold flex items-center">
-                    <i class="fas fa-user-check mr-2"></i> Profile Completion
-                </p>
-                <p class="text-xs text-gray-400 mt-1">Distribusi kelengkapan profil</p>
-            </div>
-            <div class="flex items-center gap-5 mt-2">
-                <div style="width:140px;height:140px;flex-shrink:0"><canvas id="chartProfile"></canvas></div>
-                <div class="space-y-3 flex-1">
-                    @php $pColors=['#EF4444','#F59E0B','#3B82F6','#10B981']; $pi=0; @endphp
-                    @foreach($profileDistribution as $range => $count)
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center">
-                                <span class="w-3 h-3 rounded-full mr-2 flex-shrink-0" style="background:{{ $pColors[$pi++] }}"></span>
-                                <span class="text-sm text-gray-600">{{ $range }}</span>
-                            </div>
-                            <span class="text-sm font-semibold text-gray-900">{{ $count }}</span>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        </div>
-
-        {{-- Status Lamaran --}}
-        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
-            <div class="mb-4">
-                <p class="text-sm uppercase tracking-wide text-red-500 font-semibold flex items-center">
-                    <i class="fas fa-chart-pie mr-2"></i> Status Lamaran
-                </p>
-                <p class="text-xs text-gray-400 mt-1">Semua lamaran volunteer</p>
-            </div>
-            <div class="flex items-center gap-5 mt-2">
-                <div style="width:140px;height:140px;flex-shrink:0"><canvas id="chartAppStatus"></canvas></div>
-                <div class="space-y-3 flex-1">
-                    @php $sMap=['pending'=>['Pending','#F59E0B'],'accepted'=>['Accepted','#10B981'],'rejected'=>['Rejected','#EF4444'],'reviewed'=>['Reviewed','#3B82F6']]; @endphp
-                    @foreach($sMap as $k=>$m)
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center">
-                                <span class="w-3 h-3 rounded-full mr-2 flex-shrink-0" style="background:{{ $m[1] }}"></span>
-                                <span class="text-sm text-gray-600">{{ $m[0] }}</span>
-                            </div>
-                            <span class="text-sm font-semibold text-gray-900">{{ $appStatusData[$k] ?? 0 }}</span>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {{-- Education Level --}}
-    @if($educationData->isNotEmpty())
-    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
-        <div class="flex items-center justify-between mb-6">
-            <div>
-                <p class="text-sm uppercase tracking-wide text-blue-600 font-semibold flex items-center">
-                    <i class="fas fa-graduation-cap mr-2"></i> Tingkat Pendidikan
-                </p>
-                <h3 class="text-xl font-semibold text-gray-900">Pendidikan Terakhir</h3>
-            </div>
-        </div>
-        <div style="height:180px"><canvas id="chartEducation"></canvas></div>
-    </div>
-    @endif
 
     {{-- Search & Filter --}}
+    @php
+        $filterOptions = [
+            '' => 'Semua Profil',
+            'complete' => 'Profil Lengkap',
+            'incomplete' => 'Profil Belum Lengkap',
+        ];
+        $currentFilter = (string) request('filter', '');
+        $currentFilterLabel = $filterOptions[$currentFilter] ?? 'Semua Profil';
+
+        $sortOptions = [
+            'latest' => 'Terbaru',
+            'oldest' => 'Terlama',
+            'name' => 'Nama A-Z',
+        ];
+        $currentSort = (string) request('sort', 'latest');
+        $currentSortLabel = $sortOptions[$currentSort] ?? 'Terbaru';
+    @endphp
     <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
-        <form method="GET" action="{{ route('super-admin.volunteers.index') }}" class="flex flex-col sm:flex-row gap-3">
+        <form method="GET" action="{{ route('super-admin.volunteers.index') }}" id="volunteer-filter-form" class="flex flex-col sm:flex-row gap-3">
             <div class="flex-1 relative">
                 <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, email, atau username..."
-                       class="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm">
+                       class="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm bg-white">
             </div>
             <div class="flex gap-2 flex-wrap">
-                <select name="filter" class="px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 text-sm bg-white">
-                    <option value="">Semua Profil</option>
-                    <option value="complete" @selected(request('filter')==='complete')>Profil Lengkap</option>
-                    <option value="incomplete" @selected(request('filter')==='incomplete')>Profil Belum Lengkap</option>
-                </select>
-                <select name="sort" class="px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 text-sm bg-white">
-                    <option value="latest" @selected(request('sort')==='latest')>Terbaru</option>
-                    <option value="oldest" @selected(request('sort')==='oldest')>Terlama</option>
-                    <option value="name" @selected(request('sort')==='name')>Nama A-Z</option>
-                </select>
-                <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors text-sm">
+                {{-- Custom Dropdown: Filter Profil --}}
+                <div class="relative vol-custom-dropdown" data-dropdown="filter" style="min-width: 185px;">
+                    <input type="hidden" name="filter" value="{{ $currentFilter }}" class="vol-dropdown-input">
+                    <button type="button"
+                            class="vol-dropdown-btn w-full flex items-center justify-between gap-2 px-4 py-2.5 border border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-medium text-gray-700 shadow-sm transition-all cursor-pointer"
+                            aria-expanded="false">
+                        <span class="flex items-center gap-2 truncate">
+                            <i class="fas fa-filter text-blue-500 text-xs shrink-0"></i>
+                            <span class="vol-dropdown-label truncate">{{ $currentFilterLabel }}</span>
+                        </span>
+                        <i class="fas fa-chevron-down text-xs text-gray-400 vol-dropdown-chevron transition-transform duration-200 shrink-0"></i>
+                    </button>
+                    <div class="vol-dropdown-menu hidden absolute left-0 right-0 top-full mt-2 bg-white rounded-xl border border-gray-100 shadow-xl p-2 space-y-1 z-50">
+                        @foreach($filterOptions as $val => $label)
+                            @php $active = $currentFilter === $val; @endphp
+                            <button type="button"
+                                    class="vol-dropdown-option w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm transition-colors cursor-pointer {{ $active ? 'bg-blue-50 text-blue-600 font-semibold' : 'text-gray-700 hover:bg-gray-50 font-medium' }}"
+                                    data-value="{{ $val }}"
+                                    data-label="{{ $label }}">
+                                <span class="truncate">{{ $label }}</span>
+                                <i class="fas fa-check text-xs vol-dropdown-check {{ $active ? '' : 'hidden' }}"></i>
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- Custom Dropdown: Urutkan --}}
+                <div class="relative vol-custom-dropdown" data-dropdown="sort" style="min-width: 145px;">
+                    <input type="hidden" name="sort" value="{{ $currentSort }}" class="vol-dropdown-input">
+                    <button type="button"
+                            class="vol-dropdown-btn w-full flex items-center justify-between gap-2 px-4 py-2.5 border border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-medium text-gray-700 shadow-sm transition-all cursor-pointer"
+                            aria-expanded="false">
+                        <span class="flex items-center gap-2 truncate">
+                            <i class="fas fa-sort text-gray-400 text-xs shrink-0"></i>
+                            <span class="vol-dropdown-label truncate">{{ $currentSortLabel }}</span>
+                        </span>
+                        <i class="fas fa-chevron-down text-xs text-gray-400 vol-dropdown-chevron transition-transform duration-200 shrink-0"></i>
+                    </button>
+                    <div class="vol-dropdown-menu hidden absolute right-0 top-full mt-2 bg-white rounded-xl border border-gray-100 shadow-xl p-2 space-y-1 z-50" style="min-width: 160px;">
+                        @foreach($sortOptions as $val => $label)
+                            @php $active = $currentSort === $val; @endphp
+                            <button type="button"
+                                    class="vol-dropdown-option w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm transition-colors cursor-pointer {{ $active ? 'bg-blue-50 text-blue-600 font-semibold' : 'text-gray-700 hover:bg-gray-50 font-medium' }}"
+                                    data-value="{{ $val }}"
+                                    data-label="{{ $label }}">
+                                <span class="truncate">{{ $label }}</span>
+                                <i class="fas fa-check text-xs vol-dropdown-check {{ $active ? '' : 'hidden' }}"></i>
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+
+                <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold transition-colors text-sm cursor-pointer">
                     <i class="fas fa-search mr-1"></i> Cari
                 </button>
                 @if(request()->hasAny(['search','filter','sort']))
-                    <a href="{{ route('super-admin.volunteers.index') }}" class="px-4 py-2.5 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-semibold transition-colors text-sm flex items-center">
+                    <a href="{{ route('super-admin.volunteers.index') }}" class="px-4 py-2.5 border border-gray-200 rounded-xl text-gray-700 hover:bg-gray-50 font-semibold transition-colors text-sm flex items-center">
                         <i class="fas fa-times mr-1"></i> Reset
                     </a>
                 @endif
@@ -313,66 +245,71 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded',function(){
-    const gridClr='rgba(0,0,0,.05)';
+document.addEventListener('DOMContentLoaded', function () {
+    const dropdowns = document.querySelectorAll('.vol-custom-dropdown');
+    const form = document.getElementById('volunteer-filter-form');
 
-    // 1. Registration Trend
-    new Chart(document.getElementById('chartRegistration'),{type:'line',data:{
-        labels:{!! json_encode($registrationTrend->pluck('label')) !!},
-        datasets:[{label:'Volunteer Baru',data:{!! json_encode($registrationTrend->pluck('count')) !!},
-            borderColor:'#3B82F6',backgroundColor:'rgba(59,130,246,.08)',borderWidth:2.5,fill:true,tension:.4,
-            pointRadius:5,pointBackgroundColor:'#fff',pointBorderColor:'#3B82F6',pointBorderWidth:2,pointHoverRadius:7}]
-    },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
-        scales:{y:{beginAtZero:true,ticks:{stepSize:1,precision:0},grid:{color:gridClr}},x:{grid:{display:false}}}}});
+    const closeAll = (except = null) => {
+        dropdowns.forEach(dd => {
+            if (dd === except) return;
+            dd.querySelector('.vol-dropdown-menu')?.classList.add('hidden');
+            dd.querySelector('.vol-dropdown-btn')?.setAttribute('aria-expanded', 'false');
+            dd.querySelector('.vol-dropdown-chevron')?.classList.remove('rotate-180');
+        });
+    };
 
-    // 2. Per Event (stacked)
-    @if($perEventData->isNotEmpty())
-    new Chart(document.getElementById('chartPerEvent'),{type:'bar',data:{
-        labels:{!! json_encode($perEventData->pluck('title')) !!},
-        datasets:[
-            {label:'Accepted',data:{!! json_encode($perEventData->pluck('accepted')) !!},backgroundColor:'#10B981',borderRadius:3,barPercentage:.55},
-            {label:'Pending',data:{!! json_encode($perEventData->pluck('pending')) !!},backgroundColor:'#F59E0B',borderRadius:3,barPercentage:.55},
-            {label:'Rejected',data:{!! json_encode($perEventData->pluck('rejected')) !!},backgroundColor:'#EF4444',borderRadius:3,barPercentage:.55}
-        ]
-    },options:{responsive:true,maintainAspectRatio:false,
-        plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:15,font:{size:11}}}},
-        scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,ticks:{stepSize:1,precision:0},grid:{color:gridClr}}}}});
-    @else
-    document.getElementById('chartPerEvent').parentElement.innerHTML='<div class="flex flex-col items-center justify-center h-full text-gray-400"><i class="fas fa-inbox text-3xl mb-2"></i><p class="text-sm">Belum ada data</p></div>';
-    @endif
+    dropdowns.forEach(dd => {
+        const btn = dd.querySelector('.vol-dropdown-btn');
+        const menu = dd.querySelector('.vol-dropdown-menu');
+        const chevron = dd.querySelector('.vol-dropdown-chevron');
+        const input = dd.querySelector('.vol-dropdown-input');
+        const labelEl = dd.querySelector('.vol-dropdown-label');
+        const options = dd.querySelectorAll('.vol-dropdown-option');
 
-    // 3. Domicile (horizontal)
-    new Chart(document.getElementById('chartDomicile'),{type:'bar',data:{
-        labels:{!! json_encode($domicileData->keys()->values()) !!},
-        datasets:[{data:{!! json_encode($domicileData->values()->values()) !!},
-            backgroundColor:['#3B82F6','#6366F1','#8B5CF6','#A855F7','#D946EF','#EC4899','#F59E0B','#10B981','#94A3B8'],borderRadius:4,barPercentage:.6}]
-    },options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
-        scales:{x:{beginAtZero:true,ticks:{stepSize:1,precision:0},grid:{color:gridClr}},y:{grid:{display:false}}}}});
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const isHidden = menu.classList.contains('hidden');
+            closeAll(dd);
+            menu.classList.toggle('hidden', !isHidden);
+            btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+            if (chevron) chevron.classList.toggle('rotate-180', isHidden);
+        });
 
-    // 4. Profile (doughnut)
-    new Chart(document.getElementById('chartProfile'),{type:'doughnut',data:{
-        labels:{!! json_encode(array_keys($profileDistribution)) !!},
-        datasets:[{data:{!! json_encode(array_values($profileDistribution)) !!},backgroundColor:['#EF4444','#F59E0B','#3B82F6','#10B981'],borderWidth:0,hoverOffset:6}]
-    },options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false}}}});
+        options.forEach(opt => {
+            opt.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (input) input.value = opt.dataset.value ?? '';
+                if (labelEl) labelEl.textContent = opt.dataset.label ?? opt.textContent.trim();
 
-    // 5. App Status (doughnut)
-    new Chart(document.getElementById('chartAppStatus'),{type:'doughnut',data:{
-        labels:['Pending','Accepted','Rejected','Reviewed'],
-        datasets:[{data:[{{ $appStatusData['pending']??0 }},{{ $appStatusData['accepted']??0 }},{{ $appStatusData['rejected']??0 }},{{ $appStatusData['reviewed']??0 }}],
-            backgroundColor:['#F59E0B','#10B981','#EF4444','#3B82F6'],borderWidth:0,hoverOffset:6}]
-    },options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false}}}});
+                options.forEach(o => {
+                    const active = o === opt;
+                    o.classList.toggle('bg-blue-50', active);
+                    o.classList.toggle('text-blue-600', active);
+                    o.classList.toggle('font-semibold', active);
+                    o.classList.toggle('text-gray-700', !active);
+                    o.classList.toggle('hover:bg-gray-50', !active);
+                    o.classList.toggle('font-medium', !active);
+                    o.querySelector('.vol-dropdown-check')?.classList.toggle('hidden', !active);
+                });
 
-    // 6. Education (bar)
-    @if($educationData->isNotEmpty())
-    new Chart(document.getElementById('chartEducation'),{type:'bar',data:{
-        labels:{!! json_encode($educationData->keys()->values()) !!},
-        datasets:[{data:{!! json_encode($educationData->values()->values()) !!},
-            backgroundColor:['#3B82F6','#6366F1','#8B5CF6','#10B981','#F59E0B','#EF4444','#EC4899'],borderRadius:6,barPercentage:.4}]
-    },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
-        scales:{y:{beginAtZero:true,ticks:{stepSize:1,precision:0},grid:{color:gridClr}},x:{grid:{display:false}}}}});
-    @endif
+                closeAll();
+                if (form) form.submit();
+            });
+        });
+    });
+
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.vol-custom-dropdown')) {
+            closeAll();
+        }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeAll();
+    });
 });
 </script>
 @endpush
