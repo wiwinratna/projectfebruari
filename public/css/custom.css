@@ -80,8 +80,8 @@
     transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Mobile Responsive Styles (under 1024px) */
-@media (max-width: 1023px) {
+/* Mobile Responsive Styles (under 768px) */
+@media (max-width: 767px) {
     .main-sidebar {
         position: fixed !important;
         top: 0 !important;
@@ -165,10 +165,12 @@
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Sidebar closing animation */
-.main-sidebar.closing {
-    transform: translateX(-100%);
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+/* Sidebar closing animation (mobile only) */
+@media (max-width: 767px) {
+    .main-sidebar.closing {
+        transform: translateX(-100%);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
 }
 
 /* Logo visibility fix for mobile */
@@ -262,15 +264,16 @@ span.bg-red-600:contains("High Priority") {
     background-color: #C40000 !important;
 }
 
-/* Desktop sidebar state & collapse toggle */
-@media (min-width: 1024px) {
-    .main-sidebar {
+/* Desktop & tablet sidebar state & collapse toggle */
+@media (min-width: 768px) {
+    .main-sidebar,
+    .main-sidebar.closing {
         position: fixed;
         transform: translateX(0);
-        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
     
-    body.sidebar-collapsed .main-sidebar {
+    body.sidebar-collapsed .main-sidebar,
+    body.sidebar-collapsed .main-sidebar.closing {
         transform: translateX(-100%) !important;
     }
 

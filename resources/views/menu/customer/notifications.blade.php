@@ -11,25 +11,13 @@
 
     <div class="relative z-10 pt-24 sm:pt-32 pb-20 sm:pb-16">
         <div class="w-full px-3 sm:px-6 lg:px-8">
-            <div class="mb-6 sm:mb-10">
+            <div class="mb-5 sm:mb-8">
                 <h1 class="text-2xl sm:text-4xl font-bold text-gray-900 mb-1 sm:mb-2 tracking-tight">Notifications</h1>
-                <p class="text-gray-600 text-xs sm:text-lg">Stay updated with your applications and card status.</p>
+                <p class="text-xs sm:text-base text-gray-600">Stay updated with your applications and card status.</p>
             </div>
 
-            <div class="hidden md:inline-flex bg-white/60 backdrop-blur-xl rounded-2xl p-2 border border-white/50 shadow-sm mb-8 flex-wrap gap-2">
-                <a href="{{ route('customer.dashboard') }}" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-medium text-gray-500 hover:text-gray-900 hover:bg-white/50 transition-all">
-                    <i class="fas fa-th-large mr-2"></i> Dashboard
-                </a>
-                <a href="{{ route('customer.applications') }}" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-medium text-gray-500 hover:text-gray-900 hover:bg-white/50 transition-all">
-                    <i class="fas fa-file-alt mr-2"></i> My Applications
-                </a>
-                <a href="{{ route('customer.saved-jobs') }}" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-medium text-gray-500 hover:text-gray-900 hover:bg-white/50 transition-all">
-                    <i class="fas fa-bookmark mr-2"></i> Saved Jobs
-                </a>
-                <a href="{{ route('customer.notifications.index') }}" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-red-600 shadow-md transition-all">
-                    <i class="fas fa-bell mr-2"></i> Notifications
-                </a>
-            </div>
+            <!-- Navigation Tabs (Hidden on mobile) -->
+            @include('partials.customer-nav-tabs')
 
             @if(session('status'))
                 <div class="mb-4 sm:mb-6 rounded-xl border border-green-200 bg-green-50 px-3.5 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm font-medium text-green-800">

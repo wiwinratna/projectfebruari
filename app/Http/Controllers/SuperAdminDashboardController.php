@@ -86,7 +86,7 @@ class SuperAdminDashboardController extends Controller
             ->take(5)
             ->get();
 
-        $eventTrend = collect(range(5, 0))->map(function ($i) {
+        $eventTrend = collect(range(11, 0))->map(function ($i) {
             $date = now()->subMonths($i);
             return [
                 'label' => $date->translatedFormat('M Y'),
@@ -142,8 +142,8 @@ class SuperAdminDashboardController extends Controller
             $educationStats[$level] = ($educationStats[$level] ?? 0) + $count;
         }
 
-        // Volunteer registration trend (last 6 months)
-        $volunteerTrend = collect(range(5, 0))->map(function ($i) {
+        // Volunteer registration trend (last 12 months)
+        $volunteerTrend = collect(range(11, 0))->map(function ($i) {
             $date = now()->subMonths($i);
             return [
                 'label' => $date->translatedFormat('M Y'),
@@ -605,119 +605,12 @@ class SuperAdminDashboardController extends Controller
 
         // Stats
         $totalVolunteers = User::where('role', 'customer')->count();
-        $withProfile = User::where('role', 'customer')
-            ->whereHas('profile', function ($q) {
-                $q->whereNotNull('phone')->whereNotNull('summary');
-            })->count();
-        $withApplications = User::where('role', 'customer')
-            ->has('applications')->count();
-        $totalApplications = \App\Models\Application::whereHas('user', fn($q) => $q->where('role', 'customer'))->count();
-
-        // ── Chart Data ───────────────────────────────────────────────────
-
-        // 1. Registration trend (last 6 months)
-        $registrationTrend = collect(range(5, 0))->map(function ($i) {
-            $date = now()->subMonths($i);
-            return [
-                'label' => $date->translatedFormat('M Y'),
-                'count' => User::where('role', 'customer')
-                    ->whereYear('created_at', $date->year)
-                    ->whereMonth('created_at', $date->month)
-                    ->count(),
-            ];
-        });
-
-        // 2. Domicile / Address distribution (extract city-ish from address)
-        $domicileData = \App\Models\UserProfile::whereHas('user', fn($q) => $q->where('role', 'customer'))
-            ->whereNotNull('address')
-            ->where('address', '!=', '')
-            ->pluck('address')
-            ->map(function ($addr) {
-                // Take last meaningful segment as city proxy
-                $parts = preg_split('/[,\n]/', $addr);
-                $city = trim(end($parts));
-                return $city ?: 'Unknown';
-            })
-            ->countBy()
-            ->sortDesc()
-            ->take(8);
-
-        $noAddress = $totalVolunteers - $domicileData->sum();
-        if ($noAddress > 0) {
-            $domicileData->put('Belum diisi', $noAddress);
-        }
-
-        // 3. Profile completion distribution
         $allCustomers = User::where('role', 'customer')->with('profile')->get();
-        $profileDistribution = [
-            '0-25%'   => $allCustomers->filter(fn($u) => $u->profile_completion <= 25)->count(),
-            '26-50%'  => $allCustomers->filter(fn($u) => $u->profile_completion > 25 && $u->profile_completion <= 50)->count(),
-            '51-75%'  => $allCustomers->filter(fn($u) => $u->profile_completion > 50 && $u->profile_completion <= 75)->count(),
-            '76-100%' => $allCustomers->filter(fn($u) => $u->profile_completion > 75)->count(),
-        ];
-
-        // 4. Application status distribution
-        $rawAppStatus = \App\Models\Application::whereHas('user', fn($q) => $q->where('role', 'customer'))
-            ->selectRaw('status, COUNT(*) as total')
-            ->groupBy('status')
-            ->pluck('total', 'status');
-
-        $appStatusData = [
-            'pending' => ($rawAppStatus['pending'] ?? 0) + ($rawAppStatus['submitted'] ?? 0),
-            'accepted' => $rawAppStatus['accepted'] ?? 0,
-            'rejected' => $rawAppStatus['rejected'] ?? 0,
-            'reviewed' => $rawAppStatus['reviewed'] ?? 0,
-        ];
-
-        // 5. Education level distribution
-        $educationData = \App\Models\UserEducationHistory::whereHas('user', fn($q) => $q->where('role', 'customer'))
-            ->selectRaw('education_level, COUNT(DISTINCT user_id) as count')
-            ->groupBy('education_level')
-            ->pluck('count', 'education_level');
-
-        $legacyEducation = \App\Models\UserProfile::whereHas('user', fn($q) => $q->where('role', 'customer'))
-            ->whereNotNull('last_education')
-            ->where('last_education', '!=', '')
-            ->whereDoesntHave('user.educationHistories')
-            ->selectRaw('last_education as education_level, COUNT(*) as count')
-            ->groupBy('last_education')
-            ->pluck('count', 'education_level');
-
-        foreach ($legacyEducation as $level => $count) {
-            $educationData[$level] = ($educationData[$level] ?? 0) + $count;
-        }
-
-        // 6. Applications per event
-        $perEventData = Event::select('id', 'title')
-            ->withCount(['workerOpenings as applications_count' => function ($q) {
-                // count applications through worker_openings
-            }])
-            ->get()
-            ->map(function ($event) {
-                $total = \App\Models\Application::whereHas('opening', fn($q) => $q->where('event_id', $event->id))->count();
-                $accepted = \App\Models\Application::whereHas('opening', fn($q) => $q->where('event_id', $event->id))->where('status', 'accepted')->count();
-                $pending = \App\Models\Application::whereHas('opening', fn($q) => $q->where('event_id', $event->id))->whereIn('status', ['pending', 'submitted'])->count();
-                $rejected = \App\Models\Application::whereHas('opening', fn($q) => $q->where('event_id', $event->id))->where('status', 'rejected')->count();
-                return [
-                    'title' => Str::limit($event->title, 20),
-                    'total' => $total,
-                    'accepted' => $accepted,
-                    'pending' => $pending,
-                    'rejected' => $rejected,
-                ];
-            })
-            ->filter(fn($e) => $e['total'] > 0)
-            ->values();
-
-        // Accepted rate
-        $acceptedRate = $totalApplications > 0
-            ? round(($appStatusData['accepted'] ?? 0) / $totalApplications * 100, 1)
-            : 0;
+        $withProfile = $allCustomers->filter(fn($u) => $u->profile_completion > 75)->count();
+        $incompleteProfile = max(0, $totalVolunteers - $withProfile);
 
         return view('super-admin.volunteers.index', compact(
-            'volunteers', 'totalVolunteers', 'withProfile', 'withApplications', 'totalApplications',
-            'registrationTrend', 'domicileData', 'profileDistribution', 'appStatusData', 'educationData',
-            'perEventData', 'acceptedRate'
+            'volunteers', 'totalVolunteers', 'withProfile', 'incompleteProfile'
         ));
     }
 
@@ -765,6 +658,52 @@ class SuperAdminDashboardController extends Controller
 
         $rawNik = $user->profile?->nik ? preg_replace('/[^0-9a-zA-Z]/', '', (string)$user->profile->nik) : '';
         $filename = !empty($rawNik) ? "{$cleanName}_{$rawNik}.{$ext}" : "{$cleanName}.{$ext}";
+
+        return response()->download($targetPath, $filename);
+    }
+
+    public function volunteerDownloadCertificate(User $user, \App\Models\UserCertificate $certificate)
+    {
+        abort_unless($user->role === 'customer', 404);
+        abort_unless((int) $certificate->user_id === (int) $user->id, 404);
+
+        $rawPath = ltrim(str_replace('\\', '/', (string) $certificate->file_path), '/');
+        if (str_starts_with($rawPath, 'storage/')) {
+            $rawPath = substr($rawPath, strlen('storage/'));
+        }
+
+        if ($rawPath === '' || str_contains($rawPath, '../')) {
+            return back()->with('error', 'Path file sertifikat tidak valid.');
+        }
+
+        $candidates = [
+            storage_path('app/public/' . $rawPath),
+            public_path('storage/' . $rawPath),
+        ];
+
+        $targetPath = null;
+        foreach ($candidates as $candidate) {
+            if (is_file($candidate)) {
+                $targetPath = $candidate;
+                break;
+            }
+        }
+
+        if (!$targetPath) {
+            return back()->with('error', 'File sertifikat tidak ditemukan di server.');
+        }
+
+        $ext = strtolower(pathinfo($targetPath, PATHINFO_EXTENSION))
+            ?: strtolower(pathinfo((string) $certificate->original_name, PATHINFO_EXTENSION))
+            ?: 'pdf';
+
+        $cleanUser = preg_replace('/[\\\\\/:*?"<>|]+/', '', trim((string) $user->name));
+        $cleanUser = preg_replace('/\s+/', '_', trim($cleanUser)) ?: ('Volunteer_' . $user->id);
+
+        $cleanTitle = preg_replace('/[\\\\\/:*?"<>|]+/', '', trim((string) ($certificate->title ?: pathinfo((string) $certificate->original_name, PATHINFO_FILENAME))));
+        $cleanTitle = preg_replace('/\s+/', '_', trim($cleanTitle)) ?: ('Certificate_' . $certificate->id);
+
+        $filename = "{$cleanUser}_{$cleanTitle}.{$ext}";
 
         return response()->download($targetPath, $filename);
     }

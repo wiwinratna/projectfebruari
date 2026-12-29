@@ -15,475 +15,688 @@
     .leaflet-popup-content-wrapper { border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
     .leaflet-popup-content { margin: 0; }
 </style>
-<div class="pb-12">
+
+<div class="space-y-6 pb-8">
     {{-- Greeting + highlight cards --}}
-    <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 mb-12">
-        <h1 class="text-2xl font-semibold text-gray-900 mb-2">Welcome, Super Admin!</h1>
-        <p class="text-gray-500 mb-6">Manage system administrators, events, and monitor overall platform performance.</p>
+    <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+        <h1 class="text-2xl font-semibold text-gray-900 mb-1">Welcome, Super Admin!</h1>
+        <p class="text-sm text-gray-500 mb-5">Manage system administrators, events, and monitor overall platform performance.</p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="flex items-center p-4 bg-[#F0F4FF] rounded-2xl border border-gray-100 shadow-sm">
-                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#DBEAFE] mr-3 sm:mr-4 flex items-center justify-center">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#DBEAFE] mr-3 sm:mr-4 flex items-center justify-center shrink-0">
                     <i class="fas fa-user-tie text-blue-600 text-sm"></i>
                 </div>
                 <div>
-                    <p class="text-2xl sm:text-3xl font-semibold text-gray-900">{{ $totalAdmins }}</p>
+                    <p class="text-2xl sm:text-3xl font-semibold text-gray-900 leading-tight">{{ $totalAdmins }}</p>
                     <p class="text-gray-500 text-xs sm:text-sm">Total Admins</p>
-                    <p class="text-xs text-blue-600 mt-1">System Managers</p>
+                    <p class="text-[11px] text-blue-600 mt-0.5">System Managers</p>
                 </div>
             </div>
 
             <div class="flex items-center p-4 bg-[#FFF8F7] rounded-2xl border border-gray-100 shadow-sm">
-                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#FBDAD4] mr-3 sm:mr-4 flex items-center justify-center">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#FBDAD4] mr-3 sm:mr-4 flex items-center justify-center shrink-0">
                     <i class="fas fa-exclamation-circle text-red-500 text-sm"></i>
                 </div>
                 <div>
-                    <p class="text-2xl sm:text-3xl font-semibold text-gray-900">{{ $unassignedAdmins }}</p>
+                    <p class="text-2xl sm:text-3xl font-semibold text-gray-900 leading-tight">{{ $unassignedAdmins }}</p>
                     <p class="text-gray-500 text-xs sm:text-sm">Unassigned Admins</p>
-                    <p class="text-xs text-red-600 mt-1">Need Event Assignment</p>
+                    <p class="text-[11px] text-red-600 mt-0.5">Need Event Assignment</p>
                 </div>
             </div>
 
             <div class="flex items-center p-4 bg-[#FFF8F7] rounded-2xl border border-gray-100 shadow-sm">
-                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#FBDAD4] mr-3 sm:mr-4 flex items-center justify-center">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#FBDAD4] mr-3 sm:mr-4 flex items-center justify-center shrink-0">
                     <i class="fas fa-calendar-alt text-red-500 text-sm"></i>
                 </div>
                 <div>
-                    <p class="text-2xl sm:text-3xl font-semibold text-gray-900">{{ $totalEvents }}</p>
+                    <p class="text-2xl sm:text-3xl font-semibold text-gray-900 leading-tight">{{ $totalEvents }}</p>
                     <p class="text-gray-500 text-xs sm:text-sm">Total Events</p>
-                    <p class="text-xs text-emerald-500 mt-1">Registered</p>
+                    <p class="text-[11px] text-emerald-500 mt-0.5">Registered</p>
                 </div>
             </div>
 
             <div class="flex items-center p-4 bg-[#FFF8F7] rounded-2xl border border-gray-100 shadow-sm">
-                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#FBDAD4] mr-3 sm:mr-4 flex items-center justify-center">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#FBDAD4] mr-3 sm:mr-4 flex items-center justify-center shrink-0">
                     <i class="fas fa-users text-red-500 text-sm"></i>
                 </div>
                 <div>
-                    <p class="text-2xl sm:text-3xl font-semibold text-gray-900">{{ $totalCustomers }}</p>
+                    <p class="text-2xl sm:text-3xl font-semibold text-gray-900 leading-tight">{{ $totalCustomers }}</p>
                     <p class="text-gray-500 text-xs sm:text-sm">Total Customers</p>
-                    <p class="text-xs text-emerald-500 mt-1">Registered Users</p>
+                    <p class="text-[11px] text-emerald-500 mt-0.5">Registered Users</p>
                 </div>
             </div>
-        </div>
         </div>
     </div>
 
     {{-- Volunteer & Platform Insights --}}
     @php
         $totalApps = \App\Models\Application::count();
-        $acceptedApps = \App\Models\Application::where('status', 'accepted')->count();
+        $acceptedApps = \App\Models\Application::whereIn('status', ['accepted', 'approved'])->count();
         $activeVols = \App\Models\User::where('role', 'customer')->has('applications')->count();
-        
+
         $volPercentage = $totalCustomers > 0 ? round(($activeVols / $totalCustomers) * 100) : 0;
         $appPercentage = $totalApps > 0 ? round(($acceptedApps / $totalApps) * 100) : 0;
+
+        $wni = $nationalityStats['wni'] ?? 0;
+        $wna = $nationalityStats['wna'] ?? 0;
+        $unknown = $nationalityStats['unknown'] ?? 0;
+        $totalNat = $wni + $wna + $unknown;
+        $wniPct = $totalNat > 0 ? round(($wni / $totalNat) * 100) : 0;
+        $wnaPct = $totalNat > 0 ? round(($wna / $totalNat) * 100) : 0;
+        $unkPct = $totalNat > 0 ? round(($unknown / $totalNat) * 100) : 0;
+
+        $eduOrder = ['S3','S2','S1','D4','D3','D2','D1','SMK','SMA','SMP','SD','Lainnya'];
+        $totalEdu = $educationStats->sum();
+        $eduChartLabels = [];
+        $eduChartValues = [];
+        foreach ($eduOrder as $level) {
+            if (($educationStats[$level] ?? 0) > 0) {
+                $eduChartLabels[] = $level;
+                $eduChartValues[] = (int) $educationStats[$level];
+            }
+        }
+        $eduPalette = ['#8B5CF6', '#3B82F6', '#06B6D4', '#F59E0B', '#F97316', '#EF4444', '#10B981', '#EC4899'];
     @endphp
-    <div class="mb-16">
-        <h2 class="text-xl font-bold text-gray-900 mb-6 flex items-center">
-            <i class="fas fa-chart-line text-blue-600 mr-3"></i> Volunteer & Platform Insights
+    <div class="space-y-4">
+        <h2 class="text-lg font-bold text-gray-900 flex items-center">
+            <i class="fas fa-chart-line text-blue-600 mr-2.5"></i> Volunteer &amp; Platform Insights
         </h2>
 
         {{-- Row 1: Key Metrics --}}
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
             {{-- Volunteer Engagement --}}
-            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 flex flex-col justify-center">
-                <div class="flex justify-between items-start mb-4">
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-5 flex flex-col justify-between">
+                <div class="flex justify-between items-start gap-3">
                     <div>
-                        <p class="text-sm uppercase tracking-wide text-gray-500 font-semibold">Volunteer Engagement</p>
-                        <h4 class="text-3xl font-bold text-gray-900 mt-2">{{ $activeVols }}</h4>
-                        <p class="text-sm text-gray-500 mt-1">Active volunteers</p>
+                        <p class="text-xs uppercase tracking-wider text-gray-400 font-semibold">Volunteer Engagement</p>
+                        <h4 class="text-3xl font-bold text-gray-900 mt-1 leading-tight">{{ $activeVols }}</h4>
+                        <p class="text-xs text-gray-500 mt-0.5">Active volunteers</p>
                     </div>
-                    <div class="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-blue-600">
-                        <i class="fas fa-users-cog text-xl"></i>
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 shrink-0">
+                        <i class="fas fa-users-cog text-base"></i>
                     </div>
                 </div>
-                <div class="w-full bg-gray-100 rounded-full h-2 mt-4">
-                    <div class="bg-blue-500 h-2 rounded-full" style="width: {{ $volPercentage }}%"></div>
+                <div class="mt-4">
+                    <div class="w-full bg-gray-100 rounded-full overflow-hidden" style="height: 6px;">
+                        <div class="h-full rounded-full" style="width: {{ $volPercentage }}%; background: linear-gradient(90deg, #3B82F6, #60A5FA);"></div>
+                    </div>
+                    <p class="text-[11px] text-gray-500 mt-1.5">{{ $volPercentage }}% of total registered users</p>
                 </div>
-                <p class="text-xs text-gray-500 mt-2">{{ $volPercentage }}% of total registered users</p>
             </div>
 
             {{-- Application Success Rate --}}
-            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 flex flex-col justify-center">
-                <div class="flex justify-between items-start mb-4">
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-5 flex flex-col justify-between">
+                <div class="flex justify-between items-start gap-3">
                     <div>
-                        <p class="text-sm uppercase tracking-wide text-gray-500 font-semibold">Application Success</p>
-                        <h4 class="text-3xl font-bold text-gray-900 mt-2">{{ $acceptedApps }}</h4>
-                        <p class="text-sm text-gray-500 mt-1">Total accepted applications</p>
+                        <p class="text-xs uppercase tracking-wider text-gray-400 font-semibold">Application Success</p>
+                        <h4 class="text-3xl font-bold text-gray-900 mt-1 leading-tight">{{ $acceptedApps }}</h4>
+                        <p class="text-xs text-gray-500 mt-0.5">Total accepted applications</p>
                     </div>
-                    <div class="w-12 h-12 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600">
-                        <i class="fas fa-check-circle text-xl"></i>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
+                        <i class="fas fa-check-circle text-base"></i>
                     </div>
                 </div>
-                <div class="w-full bg-gray-100 rounded-full h-2 mt-4">
-                    <div class="bg-emerald-500 h-2 rounded-full" style="width: {{ $appPercentage }}%"></div>
+                <div class="mt-4">
+                    <div class="w-full bg-gray-100 rounded-full overflow-hidden" style="height: 6px;">
+                        <div class="h-full rounded-full" style="width: {{ $appPercentage }}%; background: linear-gradient(90deg, #10B981, #34D399);"></div>
+                    </div>
+                    <p class="text-[11px] text-gray-500 mt-1.5">{{ $appPercentage }}% acceptance rate ({{ $acceptedApps }}/{{ $totalApps }})</p>
                 </div>
-                <p class="text-xs text-gray-500 mt-2">{{ $appPercentage }}% acceptance rate</p>
             </div>
 
             {{-- Platform Content --}}
-            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 flex flex-col justify-center">
-                <div class="flex justify-between items-start mb-4">
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-5 flex flex-col justify-between">
+                <div class="flex justify-between items-start gap-3">
                     <div>
-                        <p class="text-sm uppercase tracking-wide text-gray-500 font-semibold">Platform Content</p>
-                        <h4 class="text-3xl font-bold text-gray-900 mt-2">{{ array_sum($contentStats) }}</h4>
-                        <p class="text-sm text-gray-500 mt-1">Total published assets</p>
+                        <p class="text-xs uppercase tracking-wider text-gray-400 font-semibold">Platform Content</p>
+                        <h4 class="text-3xl font-bold text-gray-900 mt-1 leading-tight">{{ array_sum($contentStats) }}</h4>
+                        <p class="text-xs text-gray-500 mt-0.5">Total published assets</p>
                     </div>
-                    <div class="w-12 h-12 rounded-full bg-purple-50 flex items-center justify-center text-purple-600">
-                        <i class="fas fa-photo-video text-xl"></i>
+                    <div class="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600 shrink-0">
+                        <i class="fas fa-photo-video text-base"></i>
                     </div>
                 </div>
-                <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-gray-50">
+                <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-gray-100">
                     <div class="text-center">
-                        <p class="text-lg font-semibold text-gray-800">{{ $contentStats['news'] ?? 0 }}</p>
-                        <p class="text-[10px] text-gray-500 uppercase">News</p>
+                        <p class="text-base font-bold text-gray-800 leading-tight">{{ $contentStats['news'] ?? 0 }}</p>
+                        <p class="text-[10px] text-gray-400 uppercase font-medium">News</p>
                     </div>
                     <div class="text-center border-l border-r border-gray-100">
-                        <p class="text-lg font-semibold text-gray-800">{{ $contentStats['partners'] ?? 0 }}</p>
-                        <p class="text-[10px] text-gray-500 uppercase">Partners</p>
+                        <p class="text-base font-bold text-gray-800 leading-tight">{{ $contentStats['partners'] ?? 0 }}</p>
+                        <p class="text-[10px] text-gray-400 uppercase font-medium">Partners</p>
                     </div>
                     <div class="text-center">
-                        <p class="text-lg font-semibold text-gray-800">{{ $contentStats['slides'] ?? 0 }}</p>
-                        <p class="text-[10px] text-gray-500 uppercase">Slides</p>
+                        <p class="text-base font-bold text-gray-800 leading-tight">{{ $contentStats['slides'] ?? 0 }}</p>
+                        <p class="text-[10px] text-gray-400 uppercase font-medium">Slides</p>
                     </div>
                 </div>
             </div>
         </div>
 
-        {{-- Row 2: Volunteer Deep Insights --}}
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {{-- Nationality Distribution --}}
-            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8">
-                <h3 class="text-gray-900 font-semibold mb-6 flex items-center">
-                    <i class="fas fa-globe-asia text-blue-500 w-5"></i> NATIONALITY
-                </h3>
-                @php
-                    $wni = $nationalityStats['wni'] ?? 0;
-                    $wna = $nationalityStats['wna'] ?? 0;
-                    $unknown = $nationalityStats['unknown'] ?? 0;
-                    $totalNat = $wni + $wna + $unknown;
-                    $wniPct = $totalNat > 0 ? round(($wni / $totalNat) * 100) : 0;
-                    $wnaPct = $totalNat > 0 ? round(($wna / $totalNat) * 100) : 0;
-                    $unkPct = $totalNat > 0 ? round(($unknown / $totalNat) * 100) : 0;
-                @endphp
+        {{-- Row 2: Varied Chart Types (Doughnut + Polar Area + Smooth Area Line) --}}
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {{-- Nationality: Doughnut Ring --}}
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-5 flex flex-col">
+                <div class="mb-4">
+                    <p class="text-xs uppercase tracking-wider text-blue-600 font-semibold flex items-center">
+                        <i class="fas fa-globe-asia mr-2"></i> Nationality
+                    </p>
+                    <p class="text-[11px] text-gray-400 mt-0.5">{{ $totalNat }} volunteer profiles</p>
+                </div>
                 @if($totalNat > 0)
-                    <div class="space-y-5">
-                        {{-- WNI --}}
-                        <div>
-                            <div class="flex justify-between items-center mb-2">
-                                <div class="flex items-center">
-                                    <span class="w-3 h-3 rounded-full bg-red-500 mr-2"></span>
-                                    <span class="text-sm font-medium text-gray-700">WNI</span>
-                                </div>
-                                <span class="text-sm font-semibold text-gray-900">{{ $wni }} <span class="text-gray-400 font-normal">({{ $wniPct }}%)</span></span>
-                            </div>
-                            <div class="w-full bg-gray-100 rounded-full h-2">
-                                <div class="bg-red-500 h-2 rounded-full transition-all" style="width: {{ $wniPct }}%"></div>
+                    <div class="flex-1 flex items-center gap-4">
+                        <div class="relative flex-shrink-0" style="width: 118px; height: 118px;">
+                            <canvas id="dashChartNationality"></canvas>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                                <span class="text-lg font-bold text-gray-900 leading-none">{{ $totalNat }}</span>
+                                <span class="text-[10px] text-gray-400">Total</span>
                             </div>
                         </div>
-                        {{-- WNA --}}
-                        <div>
-                            <div class="flex justify-between items-center mb-2">
-                                <div class="flex items-center">
-                                    <span class="w-3 h-3 rounded-full bg-blue-500 mr-2"></span>
-                                    <span class="text-sm font-medium text-gray-700">WNA</span>
-                                </div>
-                                <span class="text-sm font-semibold text-gray-900">{{ $wna }} <span class="text-gray-400 font-normal">({{ $wnaPct }}%)</span></span>
+                        <div class="flex-1 space-y-2 min-w-0">
+                            <div class="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg" style="background: #FEF2F2;">
+                                <span class="flex items-center gap-2 font-semibold text-gray-700"><span class="w-2 h-2 rounded-full" style="background: #EF4444;"></span>WNI</span>
+                                <span class="font-bold text-gray-900">{{ $wni }} <span class="text-gray-400 font-normal">({{ $wniPct }}%)</span></span>
                             </div>
-                            <div class="w-full bg-gray-100 rounded-full h-2">
-                                <div class="bg-blue-500 h-2 rounded-full transition-all" style="width: {{ $wnaPct }}%"></div>
+                            <div class="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg" style="background: #EFF6FF;">
+                                <span class="flex items-center gap-2 font-semibold text-gray-700"><span class="w-2 h-2 rounded-full" style="background: #3B82F6;"></span>WNA</span>
+                                <span class="font-bold text-gray-900">{{ $wna }} <span class="text-gray-400 font-normal">({{ $wnaPct }}%)</span></span>
                             </div>
-                        </div>
-                        {{-- Not Set --}}
-                        @if($unknown > 0)
-                        <div>
-                            <div class="flex justify-between items-center mb-2">
-                                <div class="flex items-center">
-                                    <span class="w-3 h-3 rounded-full bg-gray-300 mr-2"></span>
-                                    <span class="text-sm font-medium text-gray-700">Not Set</span>
-                                </div>
-                                <span class="text-sm font-semibold text-gray-900">{{ $unknown }} <span class="text-gray-400 font-normal">({{ $unkPct }}%)</span></span>
-                            </div>
-                            <div class="w-full bg-gray-100 rounded-full h-2">
-                                <div class="bg-gray-300 h-2 rounded-full transition-all" style="width: {{ $unkPct }}%"></div>
-                            </div>
-                        </div>
-                        @endif
-                    </div>
-                    <p class="text-xs text-gray-400 mt-5 pt-3 border-t border-gray-50">Total {{ $totalNat }} volunteer profiles</p>
-                @else
-                    <div class="text-center py-8">
-                        <i class="fas fa-globe text-gray-200 text-4xl mb-3"></i>
-                        <p class="text-sm text-gray-500 italic">No nationality data yet.</p>
-                    </div>
-                @endif
-            </div>
-
-            {{-- Education Distribution --}}
-            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8">
-                <h3 class="text-gray-900 font-semibold mb-6 flex items-center">
-                    <i class="fas fa-graduation-cap text-amber-500 w-5"></i> EDUCATION LEVEL
-                </h3>
-                @php
-                    $eduOrder = ['S3','S2','S1','D4','D3','D2','D1','SMK','SMA','SMP','SD','Lainnya'];
-                    $totalEdu = $educationStats->sum();
-                    $eduColors = [
-                        'S3' => 'bg-purple-600', 'S2' => 'bg-purple-500', 'S1' => 'bg-blue-500',
-                        'D4' => 'bg-blue-400', 'D3' => 'bg-cyan-500', 'D2' => 'bg-cyan-400', 'D1' => 'bg-teal-500',
-                        'SMK' => 'bg-amber-500', 'SMA' => 'bg-orange-500', 'SMP' => 'bg-red-400', 'SD' => 'bg-red-300',
-                        'Lainnya' => 'bg-gray-400',
-                    ];
-                @endphp
-                @if($totalEdu > 0)
-                    <div class="space-y-3 max-h-[280px] overflow-y-auto pr-1">
-                        @foreach($eduOrder as $level)
-                            @if(($educationStats[$level] ?? 0) > 0)
-                                @php $eduPct = round(($educationStats[$level] / $totalEdu) * 100); @endphp
-                                <div>
-                                    <div class="flex justify-between text-sm mb-1">
-                                        <span class="font-medium text-gray-700">{{ $level }}</span>
-                                        <span class="text-gray-500">{{ $educationStats[$level] }} ({{ $eduPct }}%)</span>
-                                    </div>
-                                    <div class="w-full bg-gray-100 rounded-full h-2">
-                                        <div class="{{ $eduColors[$level] ?? 'bg-gray-400' }} h-2 rounded-full transition-all" style="width: {{ max($eduPct, 3) }}%"></div>
-                                    </div>
+                            @if($unknown > 0)
+                                <div class="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg" style="background: #F3F4F6;">
+                                    <span class="flex items-center gap-2 font-semibold text-gray-700"><span class="w-2 h-2 rounded-full" style="background: #9CA3AF;"></span>Not Set</span>
+                                    <span class="font-bold text-gray-900">{{ $unknown }} <span class="text-gray-400 font-normal">({{ $unkPct }}%)</span></span>
                                 </div>
                             @endif
-                        @endforeach
+                        </div>
                     </div>
-                    <p class="text-xs text-gray-400 mt-5 pt-3 border-t border-gray-50">Total {{ $totalEdu }} education records</p>
                 @else
-                    <div class="text-center py-8">
-                        <i class="fas fa-graduation-cap text-gray-200 text-4xl mb-3"></i>
-                        <p class="text-sm text-gray-500 italic">No education data yet.</p>
+                    <div class="flex-1 flex flex-col items-center justify-center py-6 text-gray-400">
+                        <i class="fas fa-globe text-gray-200 text-3xl mb-2"></i>
+                        <p class="text-xs italic">No nationality data yet.</p>
                     </div>
                 @endif
             </div>
 
-            {{-- Volunteer Registration Trend --}}
-            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8">
-                <h3 class="text-gray-900 font-semibold mb-6 flex items-center">
-                    <i class="fas fa-user-plus text-green-500 w-5"></i> REGISTRATION TREND
-                </h3>
-                <div class="h-40 flex items-end justify-between space-x-2 pt-4">
-                    @php $maxVol = max($volunteerTrend->max('count'), 1); @endphp
-                    @foreach($volunteerTrend as $vt)
-                        @php $vHeight = ($vt['count'] / $maxVol) * 100; @endphp
-                        <div class="flex flex-col items-center w-full group">
-                            <div class="relative flex justify-center w-full h-28 items-end">
-                                <div class="w-full max-w-[28px] bg-green-100 group-hover:bg-green-500 rounded-t-md transition-all duration-300 relative" style="height: {{ max($vHeight, 5) }}%">
-                                    <span class="absolute -top-6 left-1/2 transform -translate-x-1/2 text-xs font-bold text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity">{{ $vt['count'] }}</span>
-                                </div>
-                            </div>
-                            <span class="text-[10px] text-gray-400 mt-2 font-medium uppercase tracking-wider truncate w-full text-center" title="{{ $vt['label'] }}">
-                                {{ substr($vt['label'], 0, 3) }}
-                            </span>
-                        </div>
-                    @endforeach
+            {{-- Education Level: Polar Area Radial Chart --}}
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-5 flex flex-col">
+                <div class="mb-4">
+                    <p class="text-xs uppercase tracking-wider text-amber-600 font-semibold flex items-center">
+                        <i class="fas fa-graduation-cap mr-2"></i> Education Level
+                    </p>
+                    <p class="text-[11px] text-gray-400 mt-0.5">{{ $totalEdu }} education records</p>
                 </div>
-                <p class="text-xs text-gray-400 mt-4 pt-3 border-t border-gray-50">New volunteer registrations per month</p>
+                @if($totalEdu > 0)
+                    <div class="flex-1 flex items-center gap-3">
+                        <div class="flex-shrink-0" style="width: 140px; height: 140px;">
+                            <canvas id="dashChartEducation"></canvas>
+                        </div>
+                        <div class="flex-1 space-y-1.5 min-w-0 overflow-y-auto pr-1" style="max-height: 140px;">
+                            @foreach($eduChartLabels as $i => $lbl)
+                                @php $pct = $totalEdu > 0 ? round(($eduChartValues[$i] / $totalEdu) * 100) : 0; @endphp
+                                <div class="flex items-center justify-between text-xs gap-2">
+                                    <span class="flex items-center gap-1.5 font-semibold text-gray-700 truncate">
+                                        <span class="w-2 h-2 rounded-full shrink-0" style="background: {{ $eduPalette[$i % count($eduPalette)] }};"></span>
+                                        {{ $lbl }}
+                                    </span>
+                                    <span class="font-bold text-gray-900 shrink-0">{{ $eduChartValues[$i] }} <span class="text-[10px] text-gray-400 font-normal">({{ $pct }}%)</span></span>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @else
+                    <div class="flex-1 flex flex-col items-center justify-center py-6 text-gray-400">
+                        <i class="fas fa-graduation-cap text-gray-200 text-3xl mb-2"></i>
+                        <p class="text-xs italic">No education data yet.</p>
+                    </div>
+                @endif
+            </div>
+
+            {{-- Registration Trend: Smooth Area/Line Chart --}}
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-5 flex flex-col">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-emerald-600 font-semibold flex items-center">
+                            <i class="fas fa-user-plus mr-2"></i> Registration Trend
+                        </p>
+                        <p class="text-[11px] text-gray-400 mt-0.5">Last 12 months</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
+                        +{{ $volunteerTrend->sum('count') }}
+                    </span>
+                </div>
+                <div class="flex-1" style="height: 140px;">
+                    <canvas id="dashChartVolTrend"></canvas>
+                </div>
             </div>
         </div>
     </div>
 
-    {{-- Admin Management & Events panels --}}
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
+    {{-- Admin Management & Events panels (Compact) --}}
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {{-- Recent Admins --}}
-        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8">
-            <div class="flex items-center justify-between mb-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-5 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-3">
                 <div>
-                    <p class="text-sm uppercase tracking-wide text-blue-600 font-semibold flex items-center">
-                        <i class="fas fa-user-tie mr-2"></i> SYSTEM ADMINISTRATORS
+                    <p class="text-[11px] uppercase tracking-wider text-blue-600 font-semibold flex items-center">
+                        <i class="fas fa-user-tie mr-1.5"></i> System Administrators
                     </p>
-                    <h3 class="text-xl font-semibold text-gray-900">Admin Users</h3>
+                    <h3 class="text-base font-bold text-gray-900">Admin Users</h3>
                 </div>
-                <a href="{{ route('super-admin.admins.index') }}" class="text-sm text-blue-600 font-semibold hover:underline">View All</a>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a href="{{ route('super-admin.admins.create') }}" class="inline-flex items-center bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors">
+                        <i class="fas fa-plus mr-1"></i> Add
+                    </a>
+                    <a href="{{ route('super-admin.admins.index') }}" class="text-xs text-blue-600 font-semibold hover:underline">View All</a>
+                </div>
             </div>
-            <div class="space-y-6">
+            <div class="divide-y divide-gray-100">
                 @forelse ($admins->take(5) as $admin)
-                    <a href="{{ route('super-admin.admins.edit', $admin) }}" class="block group">
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-gray-50 group-hover:bg-blue-50 rounded-2xl px-6 py-5 border border-gray-100 group-hover:border-blue-100 transition-all space-y-4 sm:space-y-0">
-                            <div class="flex-1">
-                                <p class="font-semibold text-gray-900 group-hover:text-blue-700 text-sm sm:text-base transition-colors">{{ $admin->name }}</p>
-                                <div class="text-xs sm:text-sm text-gray-500 flex flex-col sm:flex-row sm:items-center sm:space-x-4 space-y-1 sm:space-y-0">
-                                    <span><i class="fas fa-user mr-1"></i>{{ $admin->username }}</span>
-                                    <span><i class="fas fa-calendar-check mr-1"></i>{{ $admin->event?->title ?? 'Unassigned' }}</span>
-                                </div>
-                            </div>
-                            @if (!$admin->event_id)
-                                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-red-100 text-red-600 self-start sm:self-center">Unassigned</span>
-                            @else
-                                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-green-100 text-green-600 self-start sm:self-center">Assigned</span>
-                            @endif
+                    <a href="{{ route('super-admin.admins.edit', $admin) }}" class="flex items-center justify-between gap-3 py-2 px-2 -mx-2 rounded-lg hover:bg-blue-50 transition-colors group">
+                        <div class="flex-1 min-w-0">
+                            <p class="font-semibold text-gray-900 group-hover:text-blue-700 text-sm truncate leading-tight">{{ $admin->name }}</p>
+                            <p class="text-[11px] text-gray-400 truncate mt-0.5">
+                                {{ $admin->username }} &middot; {{ $admin->event?->title ?? 'Unassigned' }}
+                            </p>
                         </div>
+                        @if (!$admin->event_id)
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-600 shrink-0">Unassigned</span>
+                        @else
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 shrink-0">Assigned</span>
+                        @endif
                     </a>
                 @empty
-                    <div class="text-center py-4 text-gray-500">No admins found.</div>
+                    <div class="text-center py-6 text-xs text-gray-400">No admins found.</div>
                 @endforelse
             </div>
-            <a href="{{ route('super-admin.admins.create') }}" class="mt-4 inline-block bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition-colors">
-                <i class="fas fa-plus mr-2"></i> Add New Admin
-            </a>
         </div>
 
         {{-- Events Overview --}}
-        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8">
-            <div class="flex items-center justify-between mb-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-5 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-3">
                 <div>
-                    <p class="text-sm uppercase tracking-wide text-red-500 font-semibold flex items-center">
-                        <i class="fas fa-calendar-alt mr-2"></i> EVENTS OVERVIEW
+                    <p class="text-[11px] uppercase tracking-wider text-red-500 font-semibold flex items-center">
+                        <i class="fas fa-calendar-alt mr-1.5"></i> Events Overview
                     </p>
-                    <h3 class="text-xl font-semibold text-gray-900">All Events</h3>
+                    <h3 class="text-base font-bold text-gray-900">All Events</h3>
                 </div>
-                <a href="{{ route('super-admin.events.index') }}" class="text-sm text-red-500 font-semibold hover:underline">View All</a>
+                <a href="{{ route('super-admin.events.index') }}" class="text-xs text-red-500 font-semibold hover:underline shrink-0">View All</a>
             </div>
-            <div class="space-y-6">
+            <div class="divide-y divide-gray-100">
                 @forelse ($events ?? collect()->take(5) as $event)
-                    <a href="{{ route('super-admin.events.show', $event) }}" class="block group">
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-gray-50 group-hover:bg-red-50 rounded-2xl px-6 py-5 border border-gray-100 group-hover:border-red-100 transition-all space-y-4 sm:space-y-0">
-                            <div class="flex-1">
-                                <p class="font-semibold text-gray-900 group-hover:text-red-700 text-sm sm:text-base transition-colors">{{ $event->title }}</p>
-                                <div class="text-xs sm:text-sm text-gray-500 flex flex-col sm:flex-row sm:items-center sm:space-x-4 space-y-1 sm:space-y-0">
-                                    <span><i class="fas fa-calendar mr-1"></i>{{ $event->start_at->format('Y-m-d') }}</span>
-                                    <span><i class="fas fa-map-marker-alt mr-1"></i>{{ $event->city->name ?? 'Location' }}</span>
-                                </div>
-                            </div>
-                            <span class="text-xs font-semibold px-3 py-1 rounded-full
-                                @if($event->status === 'active') bg-green-100 text-green-600
-                                @elseif($event->status === 'upcoming') bg-blue-100 text-blue-600
-                                @else bg-gray-100 text-gray-600
-                                @endif
-                                self-start sm:self-center">
-                                {{ ucfirst($event->status) }}
-                            </span>
+                    <a href="{{ route('super-admin.events.show', $event) }}" class="flex items-center justify-between gap-3 py-2 px-2 -mx-2 rounded-lg hover:bg-red-50 transition-colors group">
+                        <div class="flex-1 min-w-0">
+                            <p class="font-semibold text-gray-900 group-hover:text-red-700 text-sm truncate leading-tight">{{ $event->title }}</p>
+                            <p class="text-[11px] text-gray-400 truncate mt-0.5">
+                                {{ $event->start_at->format('d M Y') }} &middot; {{ $event->city->name ?? 'Location' }}
+                            </p>
                         </div>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0
+                            @if($event->status === 'active') bg-emerald-50 text-emerald-700
+                            @elseif($event->status === 'upcoming') bg-blue-50 text-blue-700
+                            @else bg-gray-100 text-gray-600
+                            @endif">
+                            {{ ucfirst($event->status) }}
+                        </span>
                     </a>
                 @empty
-                    <div class="text-center py-4 text-gray-500">No events found.</div>
+                    <div class="text-center py-6 text-xs text-gray-400">No events found.</div>
                 @endforelse
             </div>
         </div>
     </div>
 
-    {{-- Event Analytics --}}
-    <div class="mb-16">
-        <h2 class="text-xl font-bold text-gray-900 mb-6 flex items-center">
-            <i class="fas fa-chart-bar text-red-500 mr-3"></i> Event Analytics
+    {{-- Event Analytics: Semi-Doughnut Gauge + Ranked Leaderboard + Vertical Rounded Columns --}}
+    @php
+        $statusStyles = [
+            'active'    => ['color' => '#10B981', 'label' => 'Active'],
+            'upcoming'  => ['color' => '#3B82F6', 'label' => 'Upcoming'],
+            'planning'  => ['color' => '#EF4444', 'label' => 'Planning'],
+            'completed' => ['color' => '#9CA3AF', 'label' => 'Completed'],
+        ];
+        $totalEvStatus = $eventsByStatus->sum();
+        $evStatusLabels = [];
+        $evStatusValues = [];
+        $evStatusColors = [];
+        foreach ($eventsByStatus as $status => $count) {
+            $evStatusLabels[] = ucfirst($status);
+            $evStatusValues[] = (int) $count;
+            $evStatusColors[] = $statusStyles[$status]['color'] ?? '#9CA3AF';
+        }
+    @endphp
+    <div class="space-y-4">
+        <h2 class="text-lg font-bold text-gray-900 flex items-center">
+            <i class="fas fa-chart-bar text-red-500 mr-2.5"></i> Event Analytics
         </h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {{-- Event Status --}}
-            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8">
-                <h3 class="text-gray-900 font-semibold mb-8 flex items-center">
-                    <i class="fas fa-chart-pie text-blue-500 w-5"></i> EVENT STATUS
-                </h3>
-                <div class="space-y-6">
-                    @php
-                        $statusColors = [
-                            'active' => 'bg-green-500', 'upcoming' => 'bg-blue-500',
-                            'planning' => 'bg-red-500', 'completed' => 'bg-gray-500'
-                        ];
-                        $total = $eventsByStatus->sum();
-                    @endphp
-                    @foreach($eventsByStatus as $status => $count)
-                        @php $percentage = $total > 0 ? round(($count / $total) * 100) : 0; @endphp
-                        <div>
-                            <div class="flex justify-between text-sm mb-1">
-                                <span class="font-medium text-gray-700 capitalize">{{ $status }}</span>
-                                <span class="text-gray-500">{{ $count }} ({{ $percentage }}%)</span>
-                            </div>
-                            <div class="w-full bg-gray-100 rounded-full h-2">
-                                <div class="{{ $statusColors[$status] ?? 'bg-gray-400' }} h-2 rounded-full" style="width: {{ $percentage }}%"></div>
-                            </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {{-- Event Status: Semi-Doughnut Gauge --}}
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-5 flex flex-col">
+                <p class="text-xs uppercase tracking-wider text-blue-600 font-semibold flex items-center mb-3">
+                    <i class="fas fa-chart-pie mr-2"></i> Event Status
+                </p>
+                @if($totalEvStatus > 0)
+                    <div class="relative mx-auto" style="width: 190px; height: 112px;">
+                        <canvas id="dashChartEventStatus"></canvas>
+                        <div class="absolute inset-x-0 bottom-1 flex flex-col items-center pointer-events-none">
+                            <span class="text-2xl font-bold text-gray-900 leading-none">{{ $totalEvStatus }}</span>
+                            <span class="text-[10px] text-gray-400 font-medium">Total Events</span>
                         </div>
-                    @endforeach
-                    @if($total === 0)
-                        <p class="text-sm text-gray-500 italic text-center py-4">No events data available.</p>
-                    @endif
-                </div>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-x-3 gap-y-1.5 mt-3 pt-3 border-t border-gray-100">
+                        @foreach($eventsByStatus as $status => $count)
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-gray-600">
+                                <span class="w-2 h-2 rounded-full" style="background: {{ $statusStyles[$status]['color'] ?? '#9CA3AF' }};"></span>
+                                <span class="capitalize">{{ $status }}</span>
+                                <strong class="text-gray-900">{{ $count }}</strong>
+                            </span>
+                        @endforeach
+                    </div>
+                @else
+                    <p class="text-xs text-gray-400 italic text-center py-8">No events data available.</p>
+                @endif
             </div>
 
-            {{-- Top Provinces --}}
-            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8">
-                <h3 class="text-gray-900 font-semibold mb-8 flex items-center">
-                    <i class="fas fa-map text-emerald-500 w-5"></i> TOP PROVINCES
-                </h3>
-                <div class="space-y-5">
+            {{-- Top Provinces: Modern Proportional Fill Bars (Vercel/Linear style) --}}
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-5 flex flex-col">
+                @php
+                    $provMax = max((int) $topProvinces->max('count'), 1);
+                    $provSum = max((int) $topProvinces->sum('count'), 1);
+                @endphp
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-emerald-600 font-semibold flex items-center">
+                            <i class="fas fa-map mr-2"></i> Top Provinces
+                        </p>
+                        <p class="text-[11px] text-gray-400 mt-0.5">Share by event location</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
+                        {{ $topProvinces->count() }} Areas
+                    </span>
+                </div>
+                <div class="space-y-2.5 flex-1 flex flex-col justify-center">
                     @forelse($topProvinces as $index => $tp)
-                        <div class="flex items-center justify-between p-3 hover:bg-gray-50 rounded-xl transition-colors border border-transparent hover:border-gray-100">
-                            <div class="flex items-center">
-                                <span class="text-xs font-bold text-gray-400 w-5 text-center">{{ $index + 1 }}</span>
-                                <span class="text-sm font-medium text-gray-800 ml-3">{{ $tp->province }}</span>
+                        @php
+                            $fillPct = round(($tp->count / $provMax) * 100);
+                            $sharePct = round(($tp->count / $provSum) * 100);
+                        @endphp
+                        <div class="relative overflow-hidden rounded-xl bg-gray-50 px-3 py-2.5">
+                            <div class="absolute inset-y-0 left-0 rounded-xl transition-all duration-500"
+                                 style="width: {{ max($fillPct, 10) }}%; background: {{ $index === 0 ? 'linear-gradient(90deg, rgba(16,185,129,0.22), rgba(52,211,153,0.12))' : 'linear-gradient(90deg, rgba(16,185,129,0.12), rgba(16,185,129,0.05))' }};"></div>
+                            <div class="relative flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="text-[10px] font-bold w-4 text-center shrink-0 {{ $index === 0 ? 'text-emerald-700' : 'text-gray-400' }}">0{{ $index + 1 }}</span>
+                                    <span class="text-xs font-semibold text-gray-800 truncate">{{ $tp->province }}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <span class="text-xs font-bold text-gray-900">{{ $tp->count }}</span>
+                                    <span class="text-[10px] font-medium text-gray-400">{{ $sharePct }}%</span>
+                                </div>
                             </div>
-                            <span class="text-xs font-semibold px-3 py-1 bg-emerald-50 text-emerald-600 rounded-lg">
-                                {{ $tp->count }} Events
-                            </span>
                         </div>
                     @empty
-                        <p class="text-sm text-gray-500 italic text-center py-6">No location data available.</p>
+                        <p class="text-xs text-gray-400 italic text-center py-6">No location data available.</p>
                     @endforelse
                 </div>
             </div>
 
-            {{-- Event Trend / Timeline --}}
-            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
-                <h3 class="text-gray-900 font-semibold mb-4 flex items-center">
-                    <i class="fas fa-chart-line text-indigo-500 w-5"></i> 6-Month Trend
-                </h3>
-                <div class="h-32 flex items-end justify-between space-x-2 pt-4">
-                    @php $maxCount = max($eventTrend->max('count'), 1); @endphp
-                    @foreach($eventTrend as $trend)
-                        @php $height = ($trend['count'] / $maxCount) * 100; @endphp
-                        <div class="flex flex-col items-center w-full group">
-                            <div class="relative flex justify-center w-full h-24 items-end">
-                                <div class="w-full max-w-[24px] bg-indigo-100 group-hover:bg-indigo-500 rounded-t-md transition-all duration-300 relative" style="height: {{ max($height, 5) }}%">
-                                    <span class="absolute -top-6 left-1/2 transform -translate-x-1/2 text-xs font-bold text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity">{{ $trend['count'] }}</span>
-                                </div>
-                            </div>
-                            <span class="text-[10px] text-gray-400 mt-2 font-medium uppercase tracking-wider truncate w-full text-center" title="{{ $trend['label'] }}">
-                                {{ substr($trend['label'], 0, 3) }}
-                            </span>
-                        </div>
-                    @endforeach
+            {{-- 12-Month Event Trend: Smooth Gradient Area Chart --}}
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-5 flex flex-col">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-indigo-600 font-semibold flex items-center">
+                            <i class="fas fa-chart-line mr-2"></i> 12-Month Trend
+                        </p>
+                        <p class="text-[11px] text-gray-400 mt-0.5">Events started per month</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-semibold">
+                        {{ $eventTrend->sum('count') }} Events
+                    </span>
+                </div>
+                <div class="flex-1" style="height: 150px;">
+                    <canvas id="dashChartEventTrend"></canvas>
                 </div>
             </div>
         </div>
     </div>
 
     {{-- Event Location Map --}}
-    <div class="mb-8">
-        <h2 class="text-xl font-bold text-gray-900 mb-6 flex items-center">
-            <i class="fas fa-map-marked-alt text-emerald-500 mr-3"></i> Global Distribution
+    <div class="space-y-4">
+        <h2 class="text-lg font-bold text-gray-900 flex items-center">
+            <i class="fas fa-map-marked-alt text-emerald-500 mr-2.5"></i> Global Distribution
         </h2>
         <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-            <div class="p-8 border-b border-gray-100 flex items-center justify-between">
+            <div class="p-5 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <p class="text-sm uppercase tracking-wide text-red-500 font-semibold flex items-center">
-                        <i class="fas fa-map-marked-alt mr-2"></i> LOCATION DISTRIBUTION
+                    <p class="text-xs uppercase tracking-wider text-red-500 font-semibold flex items-center">
+                        <i class="fas fa-map-marked-alt mr-2"></i> Location Distribution
                     </p>
-                    <h3 class="text-xl font-semibold text-gray-900">Event Map</h3>
+                    <h3 class="text-lg font-semibold text-gray-900">Event Map</h3>
                 </div>
-                <div class="text-sm text-gray-500 font-medium">
-                    <span class="inline-block w-3 h-3 rounded-full bg-green-500 mr-1"></span> Active
-                    <span class="inline-block w-3 h-3 rounded-full bg-blue-500 ml-4 mr-1"></span> Upcoming
-                    <span class="inline-block w-3 h-3 rounded-full bg-gray-500 ml-4 mr-1"></span> Completed
+                <div class="flex flex-wrap items-center gap-3 text-xs text-gray-500 font-medium">
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-green-500"></span> Active</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Upcoming</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-gray-500"></span> Completed</span>
                 </div>
             </div>
-            <div class="h-[320px] sm:h-[500px] z-0 w-full" id="event-map"></div>
+            <div class="h-[320px] sm:h-[460px] z-0 w-full" id="event-map"></div>
         </div>
     </div>
 </div>
 
+<!-- Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <!-- Leaflet JS -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        const whiteTooltip = {
+            backgroundColor: '#FFFFFF',
+            titleColor: '#111827',
+            bodyColor: '#374151',
+            borderColor: '#E5E7EB',
+            borderWidth: 1,
+            padding: 10,
+            cornerRadius: 10,
+            displayColors: true,
+            boxPadding: 5,
+        };
+
+        // 1. Nationality: Doughnut Ring
+        const natCanvas = document.getElementById('dashChartNationality');
+        if (natCanvas) {
+            new Chart(natCanvas, {
+                type: 'doughnut',
+                data: {
+                    labels: ['WNI', 'WNA' @if($unknown > 0), 'Not Set' @endif],
+                    datasets: [{
+                        data: [{{ $wni }}, {{ $wna }} @if($unknown > 0), {{ $unknown }} @endif],
+                        backgroundColor: ['#EF4444', '#3B82F6' @if($unknown > 0), '#D1D5DB' @endif],
+                        borderColor: '#FFFFFF',
+                        borderWidth: 3,
+                        borderRadius: 6,
+                        hoverOffset: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '74%',
+                    plugins: { legend: { display: false }, tooltip: whiteTooltip }
+                }
+            });
+        }
+
+        // 2. Education Level: Polar Area Radial Chart
+        const eduCanvas = document.getElementById('dashChartEducation');
+        if (eduCanvas) {
+            new Chart(eduCanvas, {
+                type: 'polarArea',
+                data: {
+                    labels: {!! json_encode($eduChartLabels) !!},
+                    datasets: [{
+                        data: {!! json_encode($eduChartValues) !!},
+                        backgroundColor: [
+                            'rgba(139, 92, 246, 0.78)',
+                            'rgba(59, 130, 246, 0.78)',
+                            'rgba(6, 182, 212, 0.78)',
+                            'rgba(245, 158, 11, 0.78)',
+                            'rgba(249, 115, 22, 0.78)',
+                            'rgba(239, 68, 68, 0.78)',
+                            'rgba(16, 185, 129, 0.78)',
+                            'rgba(236, 72, 153, 0.78)'
+                        ],
+                        borderColor: '#FFFFFF',
+                        borderWidth: 2,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: whiteTooltip },
+                    scales: {
+                        r: {
+                            ticks: { display: false, stepSize: 1 },
+                            grid: { color: 'rgba(0,0,0,0.06)' },
+                            angleLines: { color: 'rgba(0,0,0,0.04)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 3. Volunteer Registration Trend: Smooth Area/Line Chart
+        const volCanvas = document.getElementById('dashChartVolTrend');
+        if (volCanvas) {
+            const ctx = volCanvas.getContext('2d');
+            const grad = ctx.createLinearGradient(0, 0, 0, 140);
+            grad.addColorStop(0, 'rgba(16, 185, 129, 0.28)');
+            grad.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+            new Chart(volCanvas, {
+                type: 'line',
+                data: {
+                    labels: {!! json_encode($volunteerTrend->pluck('label')->map(fn($l) => substr($l, 0, 3))) !!},
+                    datasets: [{
+                        label: 'New Volunteers',
+                        data: {!! json_encode($volunteerTrend->pluck('count')) !!},
+                        borderColor: '#10B981',
+                        backgroundColor: grad,
+                        borderWidth: 2.5,
+                        fill: true,
+                        tension: 0.42,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#FFFFFF',
+                        pointBorderColor: '#10B981',
+                        pointBorderWidth: 2,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: whiteTooltip },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0, font: { size: 10 }, color: '#9CA3AF' }, grid: { color: 'rgba(0,0,0,0.04)' }, border: { display: false } },
+                        x: { ticks: { font: { size: 10, weight: '600' }, color: '#6B7280' }, grid: { display: false }, border: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // 4. Event Status: Semi-Doughnut Gauge
+        const evStatusCanvas = document.getElementById('dashChartEventStatus');
+        if (evStatusCanvas) {
+            new Chart(evStatusCanvas, {
+                type: 'doughnut',
+                data: {
+                    labels: {!! json_encode($evStatusLabels) !!},
+                    datasets: [{
+                        data: {!! json_encode($evStatusValues) !!},
+                        backgroundColor: {!! json_encode($evStatusColors) !!},
+                        borderColor: '#FFFFFF',
+                        borderWidth: 3,
+                        borderRadius: 6,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    rotation: -90,
+                    circumference: 180,
+                    cutout: '72%',
+                    plugins: { legend: { display: false }, tooltip: whiteTooltip }
+                }
+            });
+        }
+
+        // 5. Event 12-Month Trend: Smooth Gradient Area Line Chart with Dots
+        const evCanvas = document.getElementById('dashChartEventTrend');
+        if (evCanvas) {
+            const evCtx = evCanvas.getContext('2d');
+            const evGrad = evCtx.createLinearGradient(0, 0, 0, 150);
+            evGrad.addColorStop(0, 'rgba(99, 102, 241, 0.30)');
+            evGrad.addColorStop(0.7, 'rgba(99, 102, 241, 0.08)');
+            evGrad.addColorStop(1, 'rgba(99, 102, 241, 0.0)');
+            const evTrendFullLabels = {!! json_encode($eventTrend->pluck('label')) !!};
+            const evTrendData = {!! json_encode($eventTrend->pluck('count')) !!};
+
+            new Chart(evCanvas, {
+                type: 'line',
+                data: {
+                    labels: {!! json_encode($eventTrend->pluck('label')->map(fn($l) => substr($l, 0, 3))) !!},
+                    datasets: [{
+                        label: 'Events',
+                        data: evTrendData,
+                        borderColor: '#6366F1',
+                        backgroundColor: evGrad,
+                        borderWidth: 2.5,
+                        fill: true,
+                        tension: 0.42,
+                        pointRadius: evTrendData.map(v => v > 0 ? 5 : 3),
+                        pointHoverRadius: 7,
+                        pointBackgroundColor: '#FFFFFF',
+                        pointBorderColor: '#6366F1',
+                        pointBorderWidth: 2.5,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: { padding: { top: 8, left: 4, right: 4 } },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            ...whiteTooltip,
+                            callbacks: {
+                                title: (items) => evTrendFullLabels[items[0].dataIndex] || items[0].label,
+                                label: (ctx) => ' ' + ctx.raw + (ctx.raw === 1 ? ' event' : ' events')
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1, precision: 0, font: { size: 10 }, color: '#9CA3AF' },
+                            grid: { color: 'rgba(0,0,0,0.04)' },
+                            border: { display: false }
+                        },
+                        x: {
+                            ticks: { font: { size: 10, weight: '600' }, color: '#6B7280', maxRotation: 0, autoSkip: false },
+                            grid: { display: false },
+                            border: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 6. Event Location Map
         const events = @json($allMapEvents);
-        
-        // Initialize Map — will auto-fit to markers
+
         const map = L.map('event-map').setView([0, 118], 3);
-        
+
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
             maxZoom: 19
@@ -496,7 +709,6 @@
             showCoverageOnHover: false
         });
 
-        // Custom pin icons
         const iconColors = {
             'green': new L.Icon({
                 iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
@@ -530,7 +742,7 @@
         events.forEach(ev => {
             if (ev.latitude && ev.longitude) {
                 const marker = L.marker([ev.latitude, ev.longitude], { icon: iconColors[ev.status_color] || iconColors['red'] });
-                
+
                 const badgeStyle = statusBadgeColors[ev.status] || statusBadgeColors['planning'];
                 const locationParts = [ev.city_name, ev.province_name]
                     .filter(p => p && p.trim() && !p.toLowerCase().includes('belum ditentukan'));
@@ -550,15 +762,14 @@
                         </div>
                     </div>
                 `;
-                
+
                 marker.bindPopup(popupContent, { maxWidth: 300, className: 'event-popup' });
                 markers.addLayer(marker);
             }
         });
 
         map.addLayer(markers);
-        
-        // Smart zoom: single marker zooms in, multiple markers auto-fit
+
         const layerCount = markers.getLayers().length;
         if (layerCount === 1) {
             const singleMarker = markers.getLayers()[0];
@@ -568,7 +779,6 @@
         } else if (layerCount > 1) {
             map.fitBounds(markers.getBounds(), { padding: [50, 50], maxZoom: 12 });
         } else {
-            // No markers — center on Indonesia
             map.setView([-2.548926, 118.0148634], 5);
         }
     });
